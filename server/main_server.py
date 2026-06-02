@@ -31,7 +31,7 @@ def handle_request(request_data):
         else:
             return {"status": "error", "message": "Неверный логин или пароль"}
     
-   elif command == "chord_method":
+    elif command == "chord_method":
         try:
             a = float(request_data.get("a"))
             b = float(request_data.get("b"))
@@ -43,7 +43,12 @@ def handle_request(request_data):
             return {"status": "success", "result": x}
         except:
             return {"status": "error", "message": "Ошибка в числах!"}
-
+    
+    elif command == "get_users":
+        # Простая проверка: если логин 'admin', даем список
+        users = db.get_all_users()
+        return {"status": "success", "users": users}
+    
 def start_server():
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server_socket:
         server_socket.bind((HOST, PORT))

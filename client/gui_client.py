@@ -29,7 +29,33 @@ class MainWindow(QMainWindow):
         container = QWidget()
         container.setLayout(layout)
         self.setCentralWidget(container)
-
+        self.btn_admin = QPushButton("Список пользователей")
+        self.btn_admin.clicked.connect(self.show_users)
+        layout.addWidget(self.btn_admin)
+        
+    def show_users(self):
+        """Запрашивает список пользователей у сервера и выводит его"""
+        request = {"command": "get_users"}
+        
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client_socket:
+                client_socket.connect((HOST, PORT))
+                client_socket.sendall(json.dumps(request).encode('utf-8'))
+                
+                # Ждем ответ от сервера
+                data = client_socket.recv(4096)
+                response = json.loads(data.decode('utf-8'))
+                
+                if response.get("status") == "success":
+                    users = response.get("users")
+                    # Превращаем список кортежей в красивую строку
+                    users_str = "\n".join([f"{u[0]} ({u[1]})" for u in users])
+                    QMessageBox.information(self, "Список пользователей", users_str)
+                else:
+                    QMessageBox.warning(self, "Ошибка", response.get("message"))
+        except Exception as e:
+            QMessageBox.critical(self, "Ошибка", f"Не удалось получить список: {e}")
+            
     def calculate(self):
         # Отправляем данные на сервер для расчета
         request = {"command": "chord_method", "a": self.a_input.text(), "b": self.b_input.text()}

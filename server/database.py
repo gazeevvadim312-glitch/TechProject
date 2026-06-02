@@ -49,3 +49,8 @@ class DatabaseSingleton:
         cursor.execute("SELECT * FROM users WHERE login = ? AND password = ?", (login, hashed_password))
         user = cursor.fetchone()
         return user is not None
+    def get_all_users(self):
+        """Возвращает список всех пользователей из базы"""
+        cursor = self.connection.cursor()
+        cursor.execute("SELECT login, role FROM users")
+        return cursor.fetchall() # Вернет список типа [('Ivan', 'user'), ('Admin', 'admin')]
