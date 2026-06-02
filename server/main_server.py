@@ -31,12 +31,18 @@ def handle_request(request_data):
         else:
             return {"status": "error", "message": "Неверный логин или пароль"}
     
-    # --- ЗАГЛУШКА ДЛЯ ТВОЕЙ ТЕМЫ (пока оставляем) ---
-    elif command == "chord_method":
-        return {"status": "success", "result": 1.414}
-        
-    else:
-        return {"status": "error", "message": "Неизвестная команда"}
+   elif command == "chord_method":
+        try:
+            a = float(request_data.get("a"))
+            b = float(request_data.get("b"))
+            # Сама формула метода хорд:
+            # f(x) = x^3 - 1 (пример уравнения)
+            def f(x): return x**3 - 1
+            
+            x = a - (f(a) * (b - a)) / (f(b) - f(a))
+            return {"status": "success", "result": x}
+        except:
+            return {"status": "error", "message": "Ошибка в числах!"}
 
 def start_server():
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server_socket:
